@@ -6,6 +6,18 @@
 
 <img src="docs/location-control.png" width="390" alt="Location Privacy Control for Samsung Galaxy showing separate Location and Wi-Fi L4S buttons, with Location off and Wi-Fi L4S off">
 
+## Phone compatibility
+
+| Phone tested | Software tested | Location switch | Wi-Fi L4S switch |
+| --- | --- | --- | --- |
+| Samsung Galaxy S24 Ultra (SM-S928U1) | Android 17 · One UI 9.0 | On and Off verified | On and Off verified |
+
+**Other Galaxy models and software versions are unverified.** Android 12 (API 31) is the minimum for installation. Both switches require the one-time ADB grant in [Install](#install). Wi-Fi L4S also requires Samsung firmware that exposes the setting. If the app shows **Unavailable** for L4S, that button is disabled; you can still try the separate Location control.
+
+To compare your phone, open **Settings → About phone** for the model, then **Software information** for the Android and One UI versions. [Samsung’s instructions](https://www.samsung.com/ae/support/mobile-devices/how-to-check-the-operating-system-of-samsung-galaxy-devices/)
+
+Tested another model? [Report compatibility](https://github.com/frank-blueview-ai/location-privacy-control-for-samsung-galaxy/issues/new) with the model, Android and One UI versions, and the result for each switch. No serial number, IMEI or screenshot is needed.
+
 ## Reading the buttons
 
 | Control | Color and state | What it means |
@@ -61,8 +73,6 @@ Open **Location Privacy Control for Samsung Galaxy** from the app drawer. You ca
 ```sh
 adb shell pm revoke --user 0 local.galaxy.switches android.permission.WRITE_SECURE_SETTINGS
 ```
-
-Requires Android 12 or later. Galaxy S24 Ultra hardware was used for testing. L4S availability depends on Samsung firmware. An unavailable setting is shown as disabled.
 
 ## Build from source
 
