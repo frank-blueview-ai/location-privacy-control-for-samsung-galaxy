@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title"><title id="title">Blue View Galaxy Switches</title>
+  <path fill="#102D4A" d="M22,2 H106 Q126,2 126,22 V106 Q126,126 106,126 H22 Q2,126 2,106 V22 Q2,2 22,2 Z"/>
+  <path fill="#284A68" d="M51,26 H93 C105,26 113,34 113,45 C113,56 105,64 93,64 H51 C39,64 31,56 31,45 C31,34 39,26 51,26 Z"/>
+  <path fill="#284A68" d="M35,65 H77 C89,65 97,73 97,84 C97,95 89,103 77,103 H35 C23,103 15,95 15,84 C15,73 23,65 35,65 Z"/>
+  <path fill="#F3C04A" d="M68,45 C68,37 76,31 87,31 C98,31 107,37 107,45 C107,53 98,59 87,59 C76,59 68,53 68,45 Z"/>
+  <path fill="#64B2FC" d="M21,84 C21,76 30,70 41,70 C52,70 60,76 60,84 C60,92 52,98 41,98 C30,98 21,92 21,84 Z"/>
+  <path fill="#BFDAEE" d="M44,44 H57 V47 H44 Z M70,83 H83 V86 H70 Z"/>
+</svg>

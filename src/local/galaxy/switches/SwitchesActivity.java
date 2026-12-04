@@ -1,0 +1,168 @@
+// Copyright 2026 Frank Perez
+// SPDX-License-Identifier: Apache-2.0
+package local.galaxy.switches;
+
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.res.ColorStateList;
+import android.database.ContentObserver;
+import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.location.LocationManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+public final class SwitchesActivity extends Activity {
+    private static final String L4S = "sem_wifi_l4s_enabled";
+    private static final int OFF = 0, ON = 1, AUTO = 2;
+    private static final int SURFACE = 0xfaffffff, INK = 0xff0f2a44, ACCENT = 0xff2861b8;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ContentObserver changes = new ContentObserver(handler) {
+        @Override public void onChange(boolean selfChange) { refresh(); }
+    };
+    private Button locationButton, l4sButton;
+    private TextView message;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[] {0xfff9f8ee, 0xffedf6ff, 0xffdceaf7}));
+        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(28), dp(20), dp(20));
+        scroll.addView(page);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.switches);
+        logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        brand.addView(logo, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        TextView publisher = text("Blue View", 20, true);
+        publisher.setPadding(dp(12), 0, 0, 0);
+        brand.addView(publisher);
+        page.addView(brand);
+        TextView title = text("Galaxy Switches", 34, true);
+        title.setPadding(0, dp(16), 0, 0);
+        page.addView(title);
+        page.addView(text("By Frank Perez", 15, false));
+        locationButton = addControl(page, "Location", "The phone’s main location switch.");
+        l4sButton = addControl(page, "Wi-Fi L4S", "Controls low-latency signaling on compatible Wi-Fi networks.");
+        message = text("", 15, false);
+        message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        page.addView(message);
+        locationButton.setOnClickListener(v -> change(true));
+        l4sButton.setOnClickListener(v -> change(false));
+        setContentView(scroll);
+        getWindow().getInsetsController().setSystemBarsAppearance(
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+    }
+
+    private Button addControl(LinearLayout page, String name, String description) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(20), dp(16), dp(20), dp(16));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(SURFACE);
+        background.setCornerRadius(dp(20));
+        background.setStroke(dp(1), 0xffcfdfed);
+        card.setBackground(background);
+        LinearLayout.LayoutParams margins = new LinearLayout.LayoutParams(-1, -2);
+        margins.topMargin = dp(16);
+        page.addView(card, margins);
+        card.addView(text(name, 23, true));
+        card.addView(text(description, 16, false));
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setTextSize(17);
+        button.setTextColor(INK);
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
+        size.topMargin = dp(10);
+        card.addView(button, size);
+        return button;
+    }
+
+    private TextView text(String value, int sp, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextColor(INK);
+        view.setTextSize(sp);
+        view.setPadding(0, dp(3), 0, dp(3));
+        if (bold) view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        return view;
+    }
+
+    private int dp(int value) {
+        return Math.round(getResources().getDisplayMetrics().density * value);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        ContentResolver resolver = getContentResolver();
+        resolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.LOCATION_MODE), false, changes);
+        resolver.registerContentObserver(Settings.Global.getUriFor(L4S), false, changes);
+        refresh();
+    }
+
+    @Override protected void onPause() {
+        getContentResolver().unregisterContentObserver(changes);
+        handler.removeCallbacksAndMessages(null);
+        super.onPause();
+    }
+
+    private void refresh() {
+        boolean location = getSystemService(LocationManager.class).isLocationEnabled();
+        render(locationButton, "Location", location ? ON : OFF);
+        int l4s = Settings.Global.getInt(getContentResolver(), L4S, -1);
+        render(l4sButton, "L4S", l4s);
+    }
+
+    private void render(Button button, String name, int mode) {
+        boolean available = mode == OFF || mode == ON || mode == AUTO;
+        String state = mode == ON ? "On" : mode == AUTO ? "Auto" : "Off";
+        String action = mode == OFF ? "Turn on" : "Turn off";
+        button.setEnabled(available);
+        button.setText(available ? state + "  ·  " + action : "Unavailable");
+        button.setContentDescription(name + ", " + button.getText());
+        button.setTextColor(mode == OFF ? INK : 0xffffffff);
+        button.setBackgroundTintList(ColorStateList.valueOf(mode == OFF ? 0xffdeebf8 : ACCENT));
+    }
+
+    private void change(boolean location) {
+        ContentResolver resolver = getContentResolver();
+        try {
+            boolean accepted;
+            if (location) {
+                boolean enable = !getSystemService(LocationManager.class).isLocationEnabled();
+                accepted = Settings.Secure.putInt(resolver, Settings.Secure.LOCATION_MODE,
+                    enable ? Settings.Secure.LOCATION_MODE_HIGH_ACCURACY : Settings.Secure.LOCATION_MODE_OFF);
+            } else {
+                int current = Settings.Global.getInt(resolver, L4S, -1);
+                if (current < OFF || current > AUTO) { refresh(); return; }
+                accepted = Settings.Global.putInt(resolver, L4S, current == OFF ? ON : OFF);
+            }
+            message.setText(accepted ? "" : "Android declined the change.");
+        } catch (SecurityException denied) {
+            message.setText("Android requires the secure settings permission to change this switch.");
+        }
+        refresh();
+        handler.postDelayed(this::refresh, 300);
+    }
+}
