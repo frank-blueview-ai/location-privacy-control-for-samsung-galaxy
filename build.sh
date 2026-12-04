@@ -16,5 +16,5 @@ jar cf "$work/classes.jar" -C "$work/classes" .
 (cd "$work/dex" && zip -q "$work/app.apk" classes.dex)
 "$BUILD_TOOLS/zipalign" -f 4 "$work/app.apk" "$work/aligned.apk"
 "$BUILD_TOOLS/apksigner" sign --ks "$SIGNING_KEY" --ks-key-alias galaxy-switches \
-    --ks-pass "file:$SIGNING_PASS_FILE" --out GalaxySwitches.apk "$work/aligned.apk"
-"$BUILD_TOOLS/apksigner" verify GalaxySwitches.apk
+    --ks-pass "file:$SIGNING_PASS_FILE" --out PrivacyControlForSamsungGalaxy.apk "$work/aligned.apk"
+"$BUILD_TOOLS/apksigner" verify PrivacyControlForSamsungGalaxy.apk

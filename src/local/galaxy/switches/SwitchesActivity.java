@@ -4,6 +4,9 @@ package local.galaxy.switches;
 
 import android.app.Activity;
 import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.net.Uri;
 import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.graphics.Insets;
@@ -58,7 +61,7 @@ public final class SwitchesActivity extends Activity {
         publisher.setPadding(dp(12), 0, 0, 0);
         brand.addView(publisher);
         page.addView(brand);
-        TextView title = text("Galaxy Switches", 34, true);
+        TextView title = text("Privacy Control for Samsung Galaxy", 34, true);
         title.setPadding(0, dp(16), 0, 0);
         page.addView(title);
         page.addView(text("By Frank Perez", 15, false));
@@ -71,6 +74,11 @@ public final class SwitchesActivity extends Activity {
         message = text("", 15, false);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         page.addView(message);
+        LinearLayout links = new LinearLayout(this);
+        links.setOrientation(LinearLayout.HORIZONTAL);
+        addSiteLink(links, "Blue View", "https://blueview.ai");
+        addSiteLink(links, "BVOS", "https://bvos.blueview.ai");
+        page.addView(links);
         locationButton.setOnClickListener(v -> change(true));
         l4sButton.setOnClickListener(v -> change(false));
         setContentView(scroll);
@@ -124,6 +132,22 @@ public final class SwitchesActivity extends Activity {
         return button;
     }
 
+    private void addSiteLink(LinearLayout row, String label, String url) {
+        Button link = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        link.setText(label);
+        link.setAllCaps(false);
+        link.setTextColor(ACCENT);
+        link.setContentDescription("Open " + label + " website");
+        link.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException unavailable) {
+                message.setText("Open " + url + " in a web browser.");
+            }
+        });
+        row.addView(link);
+    }
+
     private void addExplanation(LinearLayout guide, String heading, int body) {
         TextView section = text(heading, 17, true);
         section.setAccessibilityHeading(true);
@@ -169,13 +193,31 @@ public final class SwitchesActivity extends Activity {
 
     private void render(Button button, String name, int mode) {
         boolean available = mode == OFF || mode == ON || mode == AUTO;
-        String state = mode == ON ? "On" : mode == AUTO ? "Auto" : "Off";
-        String action = mode == OFF ? "Turn on" : "Turn off";
+        String state;
+        int background;
+        switch (mode) {
+            case OFF:
+                state = "OFF";
+                background = 0xff99354a;
+                break;
+            case ON:
+                state = "ON";
+                background = 0xff186246;
+                break;
+            case AUTO:
+                state = "AUTO";
+                background = 0xff845502;
+                break;
+            default:
+                state = "Unavailable";
+                background = 0xff506073;
+        }
+        String action = mode == OFF ? "Tap to turn on" : "Tap to turn off";
         button.setEnabled(available);
-        button.setText(available ? state + "  ·  " + action : "Unavailable");
+        button.setText(available ? state + "   ·   " + action : state);
         button.setContentDescription(name + ", " + button.getText());
-        button.setTextColor(mode == OFF ? INK : 0xffffffff);
-        button.setBackgroundTintList(ColorStateList.valueOf(mode == OFF ? 0xffdeebf8 : ACCENT));
+        button.setTextColor(0xffffffff);
+        button.setBackgroundTintList(ColorStateList.valueOf(background));
     }
 
     private void change(boolean location) {
