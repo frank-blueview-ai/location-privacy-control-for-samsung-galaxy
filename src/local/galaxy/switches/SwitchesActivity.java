@@ -62,8 +62,12 @@ public final class SwitchesActivity extends Activity {
         title.setPadding(0, dp(16), 0, 0);
         page.addView(title);
         page.addView(text("By Frank Perez", 15, false));
-        locationButton = addControl(page, "Location", "The phone’s main location switch.");
-        l4sButton = addControl(page, "Wi-Fi L4S", "Controls low-latency signaling on compatible Wi-Fi networks.");
+        locationButton = addControl(page, "Location", "The phone’s main location switch.",
+            R.string.location_what, R.string.location_why, R.string.location_how,
+            R.string.location_who, R.string.location_technical);
+        l4sButton = addControl(page, "Wi-Fi L4S", "Controls low-latency signaling on compatible Wi-Fi networks.",
+            R.string.l4s_what, R.string.l4s_why, R.string.l4s_how,
+            R.string.l4s_who, R.string.l4s_technical);
         message = text("", 15, false);
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         page.addView(message);
@@ -75,7 +79,8 @@ public final class SwitchesActivity extends Activity {
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
     }
 
-    private Button addControl(LinearLayout page, String name, String description) {
+    private Button addControl(LinearLayout page, String name, String description,
+                              int what, int why, int how, int who, int technical) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(20), dp(16), dp(20), dp(16));
@@ -96,7 +101,35 @@ public final class SwitchesActivity extends Activity {
         LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, -2);
         size.topMargin = dp(10);
         card.addView(button, size);
+        Button help = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        help.setAllCaps(false);
+        help.setTextColor(ACCENT);
+        help.setText("About " + name);
+        card.addView(help);
+
+        LinearLayout guide = new LinearLayout(this);
+        guide.setOrientation(LinearLayout.VERTICAL);
+        addExplanation(guide, "What it does", what);
+        addExplanation(guide, "Why use it", why);
+        addExplanation(guide, "How to use it", how);
+        addExplanation(guide, "Who controls it", who);
+        addExplanation(guide, "Technical details", technical);
+        guide.setVisibility(View.GONE);
+        card.addView(guide);
+        help.setOnClickListener(v -> {
+            boolean opening = guide.getVisibility() != View.VISIBLE;
+            guide.setVisibility(opening ? View.VISIBLE : View.GONE);
+            help.setText((opening ? "Hide guide for " : "About ") + name);
+        });
         return button;
+    }
+
+    private void addExplanation(LinearLayout guide, String heading, int body) {
+        TextView section = text(heading, 17, true);
+        section.setAccessibilityHeading(true);
+        section.setPadding(0, dp(12), 0, dp(2));
+        guide.addView(section);
+        guide.addView(text(getString(body), 16, false));
     }
 
     private TextView text(String value, int sp, boolean bold) {

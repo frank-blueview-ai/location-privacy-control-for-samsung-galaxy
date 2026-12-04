@@ -6,12 +6,29 @@
 
 <img src="docs/galaxy-switches.png" width="390" alt="Galaxy Switches showing separate Location and Wi-Fi L4S buttons, each displaying its current state">
 
-## What the buttons do
+## Who is it for?
 
-- **Location** controls the device’s main Location switch for the current Android user. Individual app permissions, saved history and live-sharing preferences are managed separately.
-- **Wi-Fi L4S** controls low-latency congestion signaling on compatible Samsung software. The button displays Samsung’s current value, including Auto if selected in Settings. Tapping it selects On or Off.
+Galaxy Switches is for people who want to choose when their phone can use location, and Galaxy owners who want to test Wi-Fi L4S compatibility. Frank Perez built it for Blue View on an Omarchy workstation. The app runs on Android. Open **About Location** or **About Wi-Fi L4S** in the app to read the guides offline.
 
-The app requests one permission, `WRITE_SECURE_SETTINGS`, to perform those writes. This is a powerful Android permission. The app requests neither location data nor internet access and runs only when opened.
+## Location
+
+**What and why.** This is Android’s main Location switch. Turn it on when you want directions or a local weather forecast. Turn it off afterward if you prefer to choose when ordinary apps can access the phone’s position. Features such as live navigation may stop working while it is off.
+
+**How and who.** Tap the Location button and check its new state. You control the main switch, and Android also enforces a separate permission for each app. An app with an existing grant can resume using location when the main switch comes back on. On Galaxy devices, open **Settings → Location → App permissions** to select **Ask every time** for apps that offer it. Google Maps Timeline and Google Location Sharing have their own controls. [Android app permissions](https://support.google.com/android/answer/9431959) · [Maps Timeline](https://support.google.com/maps/answer/6258979) · [Google Location Sharing](https://support.google.com/accounts/answer/9363497)
+
+**Technical details.** Galaxy Switches reads `LocationManager.isLocationEnabled()` and writes the secure `location_mode` setting for the current Android user. The app never requests coordinates. The main switch does not erase saved activity. Emergency location behavior depends on the device and region.
+
+## Wi-Fi L4S
+
+**What and why.** L4S stands for *Low Latency, Low Loss, and Scalable Throughput*. On compatible networks, equipment can mark packets as a queue begins to fill. The receiver reports the marks and the sender can adjust its pace. For example, that can keep a call responsive during a large download. Turning L4S off can help diagnose a connection that joins Wi-Fi successfully but times out when opening websites.
+
+**How and who.** You choose the phone setting. The access network and remote endpoint also influence how a connection behaves. To compare modes, open the same site on the same Wi-Fi with L4S On, then Off. Confirm Wi-Fi carries both tests, since automatic cellular fallback can make a failed Wi-Fi connection look healthy. The setting applies across Wi-Fi networks. Where supported, Samsung also offers Auto under **Intelligent Wi-Fi → Connectivity labs**.
+
+**Technical details.** ECN means *Explicit Congestion Notification*. TCP can request more precise feedback, called Accurate ECN, in its initial handshake. Some network equipment drops that request. If Off restores connectivity, that is evidence for a compatibility investigation. A timeout by itself has many possible causes. The app reads Samsung’s `sem_wifi_l4s_enabled` value, displays Off, On or Auto, and lets you select Off or On. [L4S architecture](https://www.rfc-editor.org/rfc/rfc9330.html) · [Accurate ECN in TCP](https://www.rfc-editor.org/rfc/rfc9768.html)
+
+## Permissions
+
+Android requires `WRITE_SECURE_SETTINGS` for these changes. It is a broad permission, so inspect the source and grant it only to a build you trust. Galaxy Switches uses it for the two settings above. The app requests neither location data nor internet access and runs only when opened.
 
 ## Install
 
@@ -22,7 +39,7 @@ adb install --user 0 -r GalaxySwitches.apk
 adb shell pm grant --user 0 local.galaxy.switches android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Open **Galaxy Switches** from the app drawer. You can turn debugging off after setup. To withdraw the settings permission, run:
+Open **Galaxy Switches** from the app drawer. You can turn debugging off after setup. To withdraw the settings permission, run the following command.
 
 ```sh
 adb shell pm revoke --user 0 local.galaxy.switches android.permission.WRITE_SECURE_SETTINGS
