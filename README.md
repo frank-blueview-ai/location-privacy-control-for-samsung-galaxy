@@ -1,27 +1,31 @@
-# Privacy Control for Samsung Galaxy
+# Location Privacy Control for Samsung Galaxy
 
-<img src="docs/privacy-control.svg" width="72" alt="Blue View’s gold and blue switch logo">
+<img src="docs/location-control.svg" width="72" alt="Blue View’s gold and blue switch logo">
 
-**A Blue View Android app by Frank Perez.** Privacy Control for Samsung Galaxy puts two manual controls on one screen. One button changes Android’s main Location setting. The other turns Samsung’s receiver-side Wi-Fi L4S setting on or off.
+**A Blue View Android app by Frank Perez.** Location Privacy Control for Samsung Galaxy puts two manual controls on one screen. One button changes Android’s main Location setting. The other turns Samsung’s receiver-side Wi-Fi L4S setting on or off.
 
-<img src="docs/privacy-control.png" width="390" alt="Privacy Control for Samsung Galaxy showing separate Location and Wi-Fi L4S buttons, with Location off and Wi-Fi L4S on">
+<img src="docs/location-control.png" width="390" alt="Location Privacy Control for Samsung Galaxy showing separate Location and Wi-Fi L4S buttons, with Location off and Wi-Fi L4S off">
 
 ## Reading the buttons
 
-| Button color and label | Current state | What a tap does |
+| Control | Color and state | What it means |
 | --- | --- | --- |
-| Red · **OFF** | The setting is off | Turns it on |
-| Green · **ON** | The setting is on | Turns it off |
-| Amber · **AUTO** | Samsung controls Wi-Fi L4S automatically | Selects Off |
-| Gray · **Unavailable** | This firmware does not expose a recognized value | Button is disabled |
+| Location | Green · **OFF** | The main location switch is off for ordinary apps. |
+| Location | Red · **ON** | An app with permission can request location. Red alone does not indicate active use or sharing. |
+| Wi-Fi L4S | Gray · **OFF** | Samsung’s receiver-side L4S option is disabled. |
+| Wi-Fi L4S | Blue · **ON** | The option is enabled on the phone. |
+| Wi-Fi L4S | Amber · **AUTO** | Samsung decides when to enable the feature. |
+| Wi-Fi L4S | Gray · **Unavailable** | The phone does not expose a recognized value. The button is disabled. |
+
+Each button names its current state and what a tap will do. The L4S colors describe network performance settings.
 
 ## Blue View
 
-Built by Frank Perez. [Blue View](https://blueview.ai) · [BVOS](https://bvos.blueview.ai) · [App page](https://frank-blueview-ai.github.io/privacy-control-for-samsung-galaxy/)
+Built by Frank Perez. [Blue View](https://blueview.ai) · [BVOS](https://bvos.blueview.ai) · [App page](https://frank-blueview-ai.github.io/location-privacy-control-for-samsung-galaxy/)
 
 ## Who is it for?
 
-Privacy Control for Samsung Galaxy is for people who want to choose when their phone can use location, and Galaxy owners who want to test Wi-Fi L4S compatibility. Frank Perez built it for Blue View on an Omarchy workstation. The app runs on Android. Open **About Location** or **About Wi-Fi L4S** in the app to read the guides offline.
+Location Privacy Control for Samsung Galaxy is for people who want to choose when their phone can use location, and Galaxy owners who want to test Wi-Fi L4S compatibility. Frank Perez built it for Blue View on an Omarchy workstation. The app runs on Android. Open **About Location** or **About Wi-Fi L4S** in the app to read the guides offline.
 
 ## Location
 
@@ -29,7 +33,7 @@ Privacy Control for Samsung Galaxy is for people who want to choose when their p
 
 **How and who.** Tap the Location button and check its new state. You control the main switch, and Android also enforces a separate permission for each app. An app with an existing grant can resume using location when the main switch comes back on. On Galaxy devices, open **Settings → Location → App permissions** to select **Ask every time** for apps that offer it. Google Maps Timeline and Google Location Sharing have their own controls. [Android app permissions](https://support.google.com/android/answer/9431959) · [Maps Timeline](https://support.google.com/maps/answer/6258979) · [Google Location Sharing](https://support.google.com/accounts/answer/9363497)
 
-**Technical details.** Privacy Control for Samsung Galaxy reads `LocationManager.isLocationEnabled()` and writes the secure `location_mode` setting for the current Android user. The app never requests coordinates. The main switch does not erase saved activity. Emergency location behavior depends on the device and region.
+**Technical details.** Location Privacy Control for Samsung Galaxy reads `LocationManager.isLocationEnabled()` and writes the secure `location_mode` setting for the current Android user. The app never requests coordinates. The main switch does not erase saved activity. Emergency location behavior depends on the device and region.
 
 ## Wi-Fi L4S
 
@@ -41,18 +45,18 @@ Privacy Control for Samsung Galaxy is for people who want to choose when their p
 
 ## Permissions
 
-Android requires `WRITE_SECURE_SETTINGS` for these changes. It is a broad permission, so inspect the source and grant it only to a build you trust. Privacy Control for Samsung Galaxy uses it for the two settings above. The app requests neither location data nor internet access and runs only when opened.
+Android requires `WRITE_SECURE_SETTINGS` for these changes. It is a broad permission, so inspect the source and grant it only to a build you trust. Location Privacy Control for Samsung Galaxy uses it for the two settings above. The app requests neither location data nor internet access and runs only when opened.
 
 ## Install
 
-Download **PrivacyControlForSamsungGalaxy.apk** from [Releases](https://github.com/frank-blueview-ai/privacy-control-for-samsung-galaxy/releases/latest). Use Android SDK Platform Tools on your computer and authorize your device for ADB debugging. Install the APK and grant its settings permission once for the primary phone user.
+Download **LocationPrivacyControlForSamsungGalaxy.apk** from [Releases](https://github.com/frank-blueview-ai/location-privacy-control-for-samsung-galaxy/releases/latest). Use Android SDK Platform Tools on your computer and authorize your device for ADB debugging. Install the APK and grant its settings permission once for the primary phone user.
 
 ```sh
-adb install --user 0 -r PrivacyControlForSamsungGalaxy.apk
+adb install --user 0 -r LocationPrivacyControlForSamsungGalaxy.apk
 adb shell pm grant --user 0 local.galaxy.switches android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Open **Privacy Control for Samsung Galaxy** from the app drawer. You can turn debugging off after setup. To withdraw the settings permission, run the following command.
+Open **Location Privacy Control for Samsung Galaxy** from the app drawer. You can turn debugging off after setup. To withdraw the settings permission, run the following command.
 
 ```sh
 adb shell pm revoke --user 0 local.galaxy.switches android.permission.WRITE_SECURE_SETTINGS
@@ -72,7 +76,7 @@ export SIGNING_PASS_FILE="/path/to/your/keystore-password-file"
 ./build.sh
 ```
 
-The build produces a signed, verified `PrivacyControlForSamsungGalaxy.apk`. Android requires the same signing key to install an update over an existing copy.
+The build produces a signed, verified `LocationPrivacyControlForSamsungGalaxy.apk`. Android requires the same signing key to install an update over an existing copy.
 
 ## License and credits
 

@@ -61,11 +61,11 @@ public final class SwitchesActivity extends Activity {
         publisher.setPadding(dp(12), 0, 0, 0);
         brand.addView(publisher);
         page.addView(brand);
-        TextView title = text("Privacy Control for Samsung Galaxy", 34, true);
+        TextView title = text("Location Privacy Control for Samsung Galaxy", 28, true);
         title.setPadding(0, dp(16), 0, 0);
         page.addView(title);
         page.addView(text("By Frank Perez", 15, false));
-        locationButton = addControl(page, "Location", "The phone’s main location switch.",
+        locationButton = addControl(page, "Location", "Green means device location is off. Red means permitted apps can use it.",
             R.string.location_what, R.string.location_why, R.string.location_how,
             R.string.location_who, R.string.location_technical);
         l4sButton = addControl(page, "Wi-Fi L4S", "Controls low-latency signaling on compatible Wi-Fi networks.",
@@ -198,11 +198,11 @@ public final class SwitchesActivity extends Activity {
         switch (mode) {
             case OFF:
                 state = "OFF";
-                background = 0xff99354a;
+                background = button == locationButton ? 0xff186246 : 0xff506073;
                 break;
             case ON:
                 state = "ON";
-                background = 0xff186246;
+                background = button == locationButton ? 0xff99354a : ACCENT;
                 break;
             case AUTO:
                 state = "AUTO";

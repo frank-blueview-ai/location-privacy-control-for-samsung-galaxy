@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title"><title id="title">Blue View Privacy Control for Samsung Galaxy</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title"><title id="title">Blue View Location Privacy Control for Samsung Galaxy</title>
   <path fill="#102D4A" d="M22,2 H106 Q126,2 126,22 V106 Q126,126 106,126 H22 Q2,126 2,106 V22 Q2,2 22,2 Z"/>
   <path fill="#284A68" d="M51,26 H93 C105,26 113,34 113,45 C113,56 105,64 93,64 H51 C39,64 31,56 31,45 C31,34 39,26 51,26 Z"/>
   <path fill="#284A68" d="M35,65 H77 C89,65 97,73 97,84 C97,95 89,103 77,103 H35 C23,103 15,95 15,84 C15,73 23,65 35,65 Z"/>
